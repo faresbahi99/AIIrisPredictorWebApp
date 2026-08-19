@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "trained_at": "2026-08-19T17:49:10.512882+00:00",
+  "algorithm": "RandomForestClassifier",
+  "n_estimators": 200,
+  "test_accuracy": 0.9,
+  "cv_mean_accuracy": 0.95,
+  "cv_std": 0.0312,
+  "feature_names": [
+    "sepal length (cm)",
+    "sepal width (cm)",
+    "petal length (cm)",
+    "petal width (cm)"
+  ],
+  "feature_importances": {
+    "petal length (cm)": 0.4538,
+    "petal width (cm)": 0.4124,
+    "sepal length (cm)": 0.1159,
+    "sepal width (cm)": 0.0179
+  },
+  "class_names": [
+    "Setosa",
+    "Versicolor",
+    "Virginica"
+  ],
+  "train_samples": 120,
+  "test_samples": 30
+}

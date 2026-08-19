@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Iris Predictor — ML-Powered Species Classification</title>
+  <meta name="description" content="Predict Iris flower species (Setosa, Versicolor, Virginica) using a trained Random Forest model. Enter sepal and petal measurements to get instant AI predictions with confidence scores.">
+  <meta name="theme-color" content="#0a0e1a">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-animation" aria-hidden="true"></div>
+
+  <div class="app-wrapper">
+    <!-- ============ HEADER ============ -->
+    <header class="app-header">
+      <div class="logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+      </div>
+      <h1>Iris Species Predictor</h1>
+      <p class="subtitle">Machine Learning Classification with Confidence Scoring</p>
+    </header>
+
+    <!-- ============ PREDICTION FORM ============ -->
+    <section class="card" id="predict-form-card">
+      <h2 class="card-title">
+        <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+        Enter Measurements
+      </h2>
+      <form action="/predict" method="post" id="iris-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="sepal_length">Sepal Length (cm)</label>
+            <input type="number" id="sepal_length" name="sepal_length" step="0.1" min="0.1" max="15"
+                   placeholder="e.g. 5.1"
+                   value="{{ inputs.sepal_length if inputs else '' }}" required>
+          </div>
+          <div class="form-group">
+            <label for="sepal_width">Sepal Width (cm)</label>
+            <input type="number" id="sepal_width" name="sepal_width" step="0.1" min="0.1" max="10"
+                   placeholder="e.g. 3.5"
+                   value="{{ inputs.sepal_width if inputs else '' }}" required>
+          </div>
+          <div class="form-group">
+            <label for="petal_length">Petal Length (cm)</label>
+            <input type="number" id="petal_length" name="petal_length" step="0.1" min="0.1" max="10"
+                   placeholder="e.g. 1.4"
+                   value="{{ inputs.petal_length if inputs else '' }}" required>
+          </div>
+          <div class="form-group">
+            <label for="petal_width">Petal Width (cm)</label>
+            <input type="number" id="petal_width" name="petal_width" step="0.1" min="0.05" max="5"
+                   placeholder="e.g. 0.2"
+                   value="{{ inputs.petal_width if inputs else '' }}" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-predict" id="btn-predict">
+          🔬 Predict Species
+        </button>
+      </form>
+    </section>
+
+    <!-- ============ ERROR ============ -->
+    {% if error %}
+    <div class="error-banner" role="alert" id="error-banner">
+      ⚠️ {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- ============ PREDICTION RESULT ============ -->
+    {% if prediction %}
+    <section class="card result-card" id="result-card">
+      <h2 class="card-title">
+        <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+        Prediction Result
+      </h2>
+
+      <div class="result-species">
+        <div class="species-badge {{ prediction | lower }}" id="species-result">
+          {% if prediction == 'Setosa' %}🌸{% elif prediction == 'Versicolor' %}🌺{% else %}🌻{% endif %}
+          {{ prediction }}
+        </div>
+        {% if confidence %}
+        <div class="confidence-label">
+          Confidence: <strong>{{ (confidence * 100) | round(1) }}%</strong>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if probabilities %}
+      <div class="prob-bars" id="probability-bars">
+        {% for name, prob in probabilities.items() %}
+        <div class="prob-item">
+          <div class="prob-header">
+            <span class="name">{{ name }}</span>
+            <span class="value">{{ (prob * 100) | round(1) }}%</span>
+          </div>
+          <div class="prob-bar-bg">
+            <div class="prob-bar-fill {{ name | lower }}" style="width: {{ (prob * 100) | round(1) }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if inputs %}
+      <div class="input-summary">
+        <div class="input-item">
+          <span class="label">Sepal L</span>
+          <span class="val">{{ inputs.sepal_length }} cm</span>
+        </div>
+        <div class="input-item">
+          <span class="label">Sepal W</span>
+          <span class="val">{{ inputs.sepal_width }} cm</span>
+        </div>
+        <div class="input-item">
+          <span class="label">Petal L</span>
+          <span class="val">{{ inputs.petal_length }} cm</span>
+        </div>
+        <div class="input-item">
+          <span class="label">Petal W</span>
+          <span class="val">{{ inputs.petal_width }} cm</span>
+        </div>
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- ============ SPECIES INFO ============ -->
+    <section class="card" id="species-info-card">
+      <h2 class="card-title">
+        <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Iris Species Guide
+      </h2>
+      <div class="species-grid">
+        <div class="species-info setosa">
+          <div class="emoji">🌸</div>
+          <div class="name">Setosa</div>
+          <div class="desc">Small petals, wide sepals. Most distinctive.</div>
+        </div>
+        <div class="species-info versicolor">
+          <div class="emoji">🌺</div>
+          <div class="name">Versicolor</div>
+          <div class="desc">Medium sized. Between Setosa & Virginica.</div>
+        </div>
+        <div class="species-info virginica">
+          <div class="emoji">🌻</div>
+          <div class="name">Virginica</div>
+          <div class="desc">Largest petals and sepals of the three.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MODEL STATUS ============ -->
+    <section class="card" id="model-status-card">
+      <div class="status-bar">
+        <div class="status-indicator">
+          <span class="status-dot {{ 'online' if model_loaded else 'offline' }}"></span>
+          Model: {{ 'Ready' if model_loaded else 'Not loaded' }}
+          {% if model_metadata and model_metadata.test_accuracy %}
+            — Accuracy {{ (model_metadata.test_accuracy * 100) | round(1) }}%
+          {% endif %}
+        </div>
+        <a class="btn-secondary" href="/train" id="btn-train">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          Retrain Model
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="app-footer">
+      AI Iris Predictor v2.0 — FastAPI + scikit-learn + Jinja2<br>
+      <a href="/api/health">API Health</a> · <a href="/docs">API Docs</a>
+    </footer>
+  </div>
+</body>
+</html>

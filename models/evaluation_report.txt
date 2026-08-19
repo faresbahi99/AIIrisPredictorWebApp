@@ -1,0 +1,32 @@
+Iris Model Evaluation Report
+========================================
+Date: 2026-08-19T17:49:10.512038+00:00
+
+Cross-Validation (5-Fold):
+  Mean accuracy: 0.9500 ± 0.0312
+  Fold scores: 0.9583, 1.0000, 0.9583, 0.9167, 0.9167
+
+Test Set Evaluation:
+  Accuracy: 0.9000
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      Setosa       1.00      1.00      1.00        10
+  Versicolor       0.82      0.90      0.86        10
+   Virginica       0.89      0.80      0.84        10
+
+    accuracy                           0.90        30
+   macro avg       0.90      0.90      0.90        30
+weighted avg       0.90      0.90      0.90        30
+
+Confusion Matrix:
+[[10  0  0]
+ [ 0  9  1]
+ [ 0  2  8]]
+
+Feature Importances:
+  petal length (cm)         0.4538
+  petal width (cm)          0.4124
+  sepal length (cm)         0.1159
+  sepal width (cm)          0.0179
